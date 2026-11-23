@@ -1,6 +1,6 @@
 # BitpassBotV2 思维星链
 
-[打开可旋转的三级星链](https://zzh19990504.github.io/BitpassBotV2/)
+[打开可旋转的球形思维星链](https://zzh19990504.github.io/BitpassBotV2/)
 
 [![产品知识、选型与替换、交付与验证三个模块的功能星链](constellation-preview.png)](https://zzh19990504.github.io/BitpassBotV2/)
 

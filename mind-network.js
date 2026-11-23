@@ -3,31 +3,30 @@ const modules = [
   [
     "knowledge",
     "产品知识",
-    -0.59,
-    -0.4,
-    0.1,
+    -64,
+    -28,
     [
       [
         "raw",
         "原始文件",
-        -0.86,
-        -0.78,
+        -107,
+        -53,
         "批量收录原件",
         "识别适用型号"
       ],
       [
         "ev",
         "资料与页码索引",
-        -0.15,
-        -0.83,
+        -30,
+        -65,
         "定位参数表和图纸",
         "记录文件版本"
       ],
       [
         "card",
         "型号卡片",
-        -0.9,
-        0.03,
+        -43,
+        8,
         "拆分订货后缀",
         "绑定参数出处"
       ]
@@ -36,31 +35,30 @@ const modules = [
   [
     "selection",
     "选型与替换",
-    0.5,
-    -0.24,
-    -0.16,
+    27,
+    -31,
     [
       [
         "req",
         "客户需求",
-        0.76,
-        -0.79,
+        103,
+        -48,
         "识别替换目标",
         "确认现场条件"
       ],
       [
         "select",
         "候选选型",
-        0.03,
-        -0.12,
+        14,
+        4,
         "过滤硬约束",
         "比较候选差异"
       ],
       [
         "result",
         "替换结论",
-        0.91,
-        0.12,
+        79,
+        18,
         "标注证据等级",
         "列出待核项"
       ]
@@ -69,31 +67,30 @@ const modules = [
   [
     "feedback",
     "交付与验证",
-    0,
-    0.54,
-    0.2,
+    -148,
+    22,
     [
       [
         "pack",
         "资料交付",
-        0.54,
-        0.78,
+        136,
+        8,
         "按型号配套资料",
         "回报缺项和发送结果"
       ],
       [
         "field",
         "现场验证",
-        -0.29,
-        0.85,
+        48,
+        64,
         "记录试用结果",
         "复核安装差异"
       ],
       [
         "history",
         "历史案例",
-        -0.77,
-        0.57,
+        -84,
+        48,
         "检索相似工况",
         "登记已核结果"
       ]
@@ -175,20 +172,25 @@ const links = [
 const names = ["","一级模块","二级功能","三级任务"];
 const colors = ["","#ffca89","#8ce1e8","#c6afea"];
 const nodes = new Map();
-function add(id,label,level,x,y,z,parent=null){
-  nodes.set(id,{id,label,level,x,y,z,parent});
+const rad = Math.PI / 180;
+function surface(lon,lat){
+  return {x:Math.sin(lon*rad)*Math.cos(lat*rad),y:Math.sin(lat*rad),z:Math.cos(lon*rad)*Math.cos(lat*rad)};
 }
-for(const [group,title,gx,gy,gz,features] of modules){
-  add(group,title,1,gx,gy,gz);
-  for(const [i,[id,name,x,y,...tasks]] of features.entries()){
-    add(id,name,2,x,y,gz+(i-1)*.23,group);
-    tasks.forEach((task,j)=>{
-      // Fan tasks out beside their function, with different depths when rotated.
-      const direction=x>0.6?-1:x<-.6?1:(i%2===0?1:-1);
-      add(id+"-"+j,task,3,x+direction*(.11+j*.07),y+.135*(j===0?-1:1),gz+(j===0?.42:-.34),id);
-    });
+function add(id,label,level,lon,lat,parent=null){
+  nodes.set(id,{id,label,level,parent,...surface(lon,lat)});
+}
+for(const [group,title,lon,lat,features] of modules){
+  add(group,title,1,lon,lat);
+  for(const [id,name,longitude,latitude,...tasks] of features){
+    add(id,name,2,longitude,latitude,group);
+    tasks.forEach((task,j)=>add(id+"-"+j,task,3,longitude+(j?18:-18),latitude+(j?8:-9),id));
   }
 }
+// These faint points describe the sphere's surface, not additional business nodes.
+const shell=Array.from({length:1100},(_,i)=>{
+  const y=1-2*(i+.5)/1100, a=i*Math.PI*(3-Math.sqrt(5)),r=Math.sqrt(1-y*y);
+  return {x:r*Math.cos(a),y,z:r*Math.sin(a)};
+});
 const el=id=>document.getElementById(id);
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d");
 const select=el("node"),depthSelect=el("depth");
@@ -215,32 +217,58 @@ function draw(){
   if(canvas.width!==Math.round(W*ratio)||canvas.height!==Math.round(H*ratio)){canvas.width=Math.round(W*ratio);canvas.height=Math.round(H*ratio)}
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);
   for(let i=1;i<=120;i++){ctx.fillStyle=i%7?"#364857":"#67849b";ctx.fillRect((i*.618034%1)*W,(i*i*.03981%1)*H,1,1)}
-  const pos=new Map(),sx=Math.min(W*.425,H*.83)*zoom,sy=Math.min(H*.47,W*.40)*zoom;
-  for(const n of nodes.values()){
-    const x=n.x*Math.cos(yaw)+n.z*Math.sin(yaw),z=n.z*Math.cos(yaw)-n.x*Math.sin(yaw);
-    const y=n.y*Math.cos(pitch)-z*Math.sin(pitch),zz=n.y*Math.sin(pitch)+z*Math.cos(pitch),k=3.5/(3.5-zz*.35);
-    pos.set(n.id,{x:W/2+x*sx*k,y:H/2+y*sy*k,z:zz})
+  const R=Math.min(W*.411,H*.456)*zoom;
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  function project(v){
+    const x=v.x*cy+v.z*sy,z=v.z*cy-v.x*sy;
+    return {x:W/2+R*x,y:H/2+R*(v.y*cp-z*sp),z:v.y*sp+z*cp};
   }
+  ctx.beginPath();ctx.arc(W/2,H/2,R,0,2*Math.PI);ctx.strokeStyle="rgba(128,206,228,.31)";ctx.lineWidth=1;ctx.stroke();
+  for(const v of shell){
+    const p=project(v),front=p.z>=0;
+    ctx.fillStyle=front?"rgba(154,217,235,.47)":"rgba(113,169,198,.14)";
+    const side=front?1.65:1;ctx.fillRect(p.x,p.y,side,side);
+  }
+  const pos=new Map([...nodes].map(([id,n])=>[id,project(n)]));
   function line(a,b,color,width,arrow,dashed){
-    const p=pos.get(a),q=pos.get(b);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dashed?[4,5]:[]);ctx.stroke();ctx.setLineDash([]);
-    if(arrow){const d=Math.atan2(q.y-p.y,q.x-p.x);ctx.save();ctx.translate(p.x+(q.x-p.x)*.62,p.y+(q.y-p.y)*.62);ctx.rotate(d);ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(-4,-3);ctx.lineTo(-4,3);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.restore()}
+    const u=nodes.get(a),v=nodes.get(b);
+    const angle=Math.acos(Math.max(-1,Math.min(1,u.x*v.x+u.y*v.y+u.z*v.z)));
+    const count=Math.max(5,Math.ceil(angle*22)),den=Math.sin(angle);
+    let prev=pos.get(a),lastSide=null;
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dashed?[4,5]:[]);
+    let head;
+    for(let i=1;i<=count;i++){
+      const t=i/count,f=Math.sin((1-t)*angle)/den,g=Math.sin(t*angle)/den;
+      const next=project({x:f*u.x+g*v.x,y:f*u.y+g*v.y,z:f*u.z+g*v.z});
+      const front=prev.z+next.z>=0;
+      if(front!==lastSide){
+        if(lastSide!==null)ctx.stroke();
+        ctx.globalAlpha=front?1:.36;ctx.beginPath();ctx.moveTo(prev.x,prev.y);lastSide=front;
+      }
+      ctx.lineTo(next.x,next.y);
+      if(arrow&&i===Math.ceil(count*.62))head=[prev,next];
+      prev=next;
+    }
+    ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+    if(head){const [p,q]=head;ctx.save();ctx.globalAlpha=q.z>=0?1:.48;ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(q.y-p.y,q.x-p.x));ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(-4,-3);ctx.lineTo(-4,3);ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.restore()}
   }
-  const visible=[...nodes.values()].filter(n=>n.level<=depth);
+  const visible=[...nodes.values()].filter(n=>n.level<=depth).sort((a,b)=>pos.get(a.id).z-pos.get(b.id).z);
   const focus=nodes.get(selected);
   const active=new Set([selected]);if(focus.parent)active.add(focus.parent);
   for(const n of visible){if(!n.parent)continue;const on=n.id===selected||n.parent===selected;if(on)active.add(n.id);line(n.parent,n.id,on?"#96a0c0":"#455369",on?1.5:1,false,false)}
   if(depth>=2)for(const [a,b] of links){const on=a===selected||b===selected;if(on){active.add(a);active.add(b)}line(a,b,on?(a==="field"?"#f7b582":"#7fdfdd"):"rgba(103,166,173,.35)",on?1.9:.8,true,a==="field")}
   hits=[];const labels=[];
-  for(const n of visible){const p=pos.get(n.id),r=[0,8,5.6,3.8][n.level];ctx.fillStyle=colors[n.level];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=n.level===1?11:4;
+  for(const n of visible){const p=pos.get(n.id),r=[0,8,5.6,3.8][n.level]*(.88+.16*p.z);ctx.globalAlpha=p.z<0?.6:1;ctx.fillStyle=colors[n.level];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=n.level===1?11:4;
     ctx.beginPath();if(n.level===1){ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x+r,p.y);ctx.lineTo(p.x,p.y+r);ctx.lineTo(p.x-r,p.y);ctx.closePath()}else if(n.level===2){ctx.arc(p.x,p.y,r,0,Math.PI*2)}else{ctx.rect(p.x-r,p.y-r,r*2,r*2)}ctx.fill();ctx.shadowBlur=0;
     if(n.id===selected){ctx.beginPath();ctx.arc(p.x,p.y,r+5,0,Math.PI*2);ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.stroke()}hits.push({...p,id:n.id});
   }
+  ctx.globalAlpha=1;hits.reverse();
   // Prefer the selected branch when space is tight. All nodes remain in the selector.
   visible.sort((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.level-b.level||Number(active.has(b.id))-Number(active.has(a.id)));
   for(const n of visible){const p=pos.get(n.id),font=n.level===1?16:n.level===2?14:12;ctx.font=(n.level===1?"600 ":"")+font+"px system-ui";const w=ctx.measureText(n.label).width+8,h=font+6;
     const opts=[[12,-h/2],[-w-12,-h/2],[-w/2,10],[-w/2,-h-10]];
     for(const [dx,dy] of opts){const x=p.x+dx,y=p.y+dy;if(x<0||x+w>W||y<0||y+h>H||labels.some(b=>x<b.x+b.w&&x+w>b.x&&y<b.y+b.h&&y+h>b.y)||hits.some(b=>b.id!==n.id&&b.x>=x-3&&b.x<=x+w+3&&b.y>=y-3&&b.y<=y+h+3))continue;
-      labels.push({x,y,w,h});Object.assign(hits.find(v=>v.id===n.id),{label:{x,y,w,h}});ctx.fillStyle="rgba(11,23,38,.92)";ctx.fillRect(x,y,w,h);ctx.fillStyle=colors[n.level];ctx.fillText(n.label,x+4,y+font);break}
+      labels.push({x,y,w,h});Object.assign(hits.find(v=>v.id===n.id),{label:{x,y,w,h}});ctx.fillStyle="rgba(11,23,38,.92)";ctx.fillRect(x,y,w,h);ctx.fillStyle=p.z>=0||n.id===selected?colors[n.level]:"#a8bac8";ctx.fillText(n.label,x+4,y+font);break}
   }
 }
 select.onchange=()=>choose(select.value);
