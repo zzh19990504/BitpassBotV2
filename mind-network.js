@@ -105,6 +105,7 @@ const modules = [
   ]
 ];
 const links = [
+  ["history","learning","已确认的第三方原型号进入闲时学习，按原厂资料核对替换差异"],
   ["req","result","按客户指定范围逐项判断并保留原行"],
   ["dialog","pack","按意图回传原表副本或图片重建表"],
   ["dialog","capabilities","本轮确有业务需要时调用"],
