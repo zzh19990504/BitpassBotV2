@@ -78,7 +78,7 @@ const modules = [
         "资料交付",
         136,
         8,
-        "按型号配套资料",
+        "匹配专用与共用资料",
         "回报缺项和发送结果"
       ],
       [
@@ -105,6 +105,7 @@ const links = [
   ["principles","card","按原理编号关联已有系列与具体型号"],
   ["learning","principles","新系列回查已学原理，换版重核关联"],
   ["principles","select","结合产品证据解释检测现象与适用条件"],
+  ["principles","pack","解释检测现象时附适用型号的检测特性图"],
   ["raw","learning","从品牌样册及配套说明书学习"],
   ["learning","ev","记录版本、页码和图号"],
   ["learning","card","将核实的字段写入型号卡片"],
