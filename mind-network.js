@@ -1,17 +1,13 @@
 "use strict";
 const modules = [
-  ["learning","资料学习",-4,42,[
-    ["first","首次学习",-59,40,"先松下再 Bitpass","按样册及配套资料续学"],
-    ["ocr","图页复核",69,-9,"按需 OCR 与原页核对","复查续表、尺寸和线序"],
-    ["update","增量更新",135,-48,"比对指纹与原厂版本","按事实编号重测"],
-    ["night","夜间复核",-121,-13,"续学或复测当天错答","按任务记录实扣与修改日志"]
-  ]],
+
   [
     "knowledge",
     "产品知识",
     -64,
     -28,
     [
+      ["learning","资料学习",-56,37,"首次学习","图页复核","增量更新","夜间复核"],
       [
         "raw",
         "原始文件",
@@ -104,13 +100,11 @@ const modules = [
   ]
 ];
 const links = [
-  ["raw","first","按品牌和系列建立学习队列"],
-  ["first","ocr","核对图页和复杂表格"],
-  ["ocr","card","按完整型号记录事实及出处"],
-  ["update","card","追踪受影响字段"],
-  ["field","night","从现场错答选题"],
-  ["night","first","按断点继续当前样册"],
-  ["night","result","复测受影响的替换判断"],
+  ["raw","learning","从品牌样册及配套说明书学习"],
+  ["learning","ev","记录版本、页码和图号"],
+  ["learning","card","将核实的字段写入型号卡片"],
+  ["field","learning","把现场错答送回夜间复核"],
+  ["learning","result","资料换版后重测受影响的替换结论"],
   [
     "req",
     "history",
@@ -196,7 +190,7 @@ for(const [group,title,lon,lat,features] of modules){
   add(group,title,1,lon,lat);
   for(const [id,name,longitude,latitude,...tasks] of features){
     add(id,name,2,longitude,latitude,group);
-    tasks.forEach((task,j)=>add(id+"-"+j,task,3,longitude+(j?18:-18),latitude+(j?8:-9),id));
+    tasks.forEach((task,j)=>add(id+"-"+j,task,3,longitude+(j%2?18:-18),latitude+(tasks.length>2?(j<2?-14:14):(j?8:-9)),id));
   }
 }
 // These faint points describe the sphere's surface, not additional business nodes.
