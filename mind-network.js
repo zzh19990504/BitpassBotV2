@@ -110,7 +110,7 @@ const links = [
   ["dialog","capabilities","本轮确有业务需要时调用"],
   ["capabilities","req","按工况选型或按原型号替换"],
   ["capabilities","principles","解释原理和现场现象"],
-  ["capabilities","pack","按请求定位资料并交付"],
+  ["capabilities","pack","泛称资料发样册；点名文种、图纸或参数则按项交付"],
   ["raw","principles","从讲义与应用资料提取原理及边界"],
   ["principles","card","按原理编号关联已有系列与具体型号"],
   ["learning","principles","新系列回查已学原理，换版重核关联"],
