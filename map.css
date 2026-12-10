@@ -21,3 +21,5 @@ h2{margin:6px 0;font-size:22px}h3{font-size:14px;color:var(--muted)}
 .rows button{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 1px}
 .rows small{display:block;color:var(--muted)}
 @media(max-width:760px){main{display:block}aside{border:0;border-top:1px solid var(--line)}#map-tree{gap:8px}.branch ul{padding-left:6px}.branch li:before{left:-6px;width:6px}.branch button{padding:6px;font-size:14px}}
+
+@media(min-width:761px){#map-tree{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}

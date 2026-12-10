@@ -69,7 +69,8 @@ const modules = [
         "标注证据等级",
         "列出待核项"
       ]
-    ]
+    ],
+    "capabilities"
   ],
   [
     "feedback",
@@ -241,8 +242,8 @@ const descriptions = {
   "检索相似工况": "核对历史案例的后缀和工况是否与本次一致，找出多个替换目标产生的原因。",
   "登记已核结果": "保存已复核的型号对应、适用范围和依据，让后续查询能复用这次验证。"
 };
-const names = ["","一级模块","二级功能","三级任务"];
-const colors = ["","#ffca89","#8ce1e8","#c6afea"];
+const names = ["","一级模块","二级","三级","四级","五级"];
+const colors = ["","#ffca89","#8ce1e8","#c6afea","#a6d4ac","#edc3af"];
 const nodes = new Map();
 const rad = Math.PI / 180;
 function surface(lon,lat){
@@ -251,11 +252,12 @@ function surface(lon,lat){
 function add(id,label,level,lon,lat,parent=null){
   nodes.set(id,{id,label,level,parent,...surface(lon,lat)});
 }
-for(const [group,title,lon,lat,features] of modules){
-  add(group,title,1,lon,lat);
+for(const [group,title,lon,lat,features,parent=null] of modules){
+  const level=parent ? nodes.get(parent).level+1 : 1;
+  add(group,title,level,lon,lat,parent);
   for(const [id,name,longitude,latitude,...tasks] of features){
-    add(id,name,2,longitude,latitude,group);
-    tasks.forEach((task,j)=>add(id+"-"+j,task,3,longitude+(j%2?18:-18),latitude+(tasks.length>2?(j<2?-14:14):(j?8:-9)),id));
+    add(id,name,level+1,longitude,latitude,group);
+    tasks.forEach((task,j)=>add(id+"-"+j,task,level+2,longitude+(j%2?18:-18),latitude+(tasks.length>2?(j<2?-14:14):(j?8:-9)),id));
   }
 }
 // These faint points describe the sphere's surface, not additional business nodes.
@@ -285,7 +287,7 @@ function renderTree(n){
   for(let p=n;p;p=nodes.get(p.parent))path.unshift(p);
   const root=el("map-tree");
   root.replaceChildren();
-  for(let i=0;i<3;i++){
+  for(let i=0;i<names.length-1;i++){
     const parent=i ? path[i-1] : null;
     if(i && !parent)break;
     const children=[...nodes.values()].filter(x=>x.parent===(parent?.id??null));
@@ -323,8 +325,8 @@ function choose(id){
   function row(id,title,description){const b=document.createElement("button");b.textContent=title;b.onclick=()=>choose(id);if(description){const s=document.createElement("small");s.textContent=description;b.append(s)}panel.append(b)}
   if(n.parent){heading("上一级");row(n.parent,nodes.get(n.parent).label)}
   const children=[...nodes.values()].filter(x=>x.parent===id);
-  if(children.length){heading(n.level===1?"所属功能":"具体任务");children.forEach(c=>row(c.id,c.label))}
-  if(n.level===2){heading("业务关系");for(const [a,b,why] of links.filter(([a,b])=>a===id||b===id)){row(a===id?b:a,nodes.get(a).label+" → "+nodes.get(b).label,why)}}
+  if(children.length){heading("下级节点");children.forEach(c=>row(c.id,c.label))}
+  if(links.some(([a,b])=>a===id||b===id)){heading("业务关系");for(const [a,b,why] of links.filter(([a,b])=>a===id||b===id)){row(a===id?b:a,nodes.get(a).label+" → "+nodes.get(b).label,why)}}
   invalidate();
 }
 function invalidate(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})}
@@ -373,16 +375,16 @@ function draw(){
   const focus=nodes.get(selected);
   const active=new Set([selected]);if(focus.parent)active.add(focus.parent);
   for(const n of visible){if(!n.parent)continue;const on=n.id===selected||n.parent===selected;if(on)active.add(n.id);line(n.parent,n.id,on?"#96a0c0":"#455369",on?1.5:1,false,false)}
-  if(depth>=2)for(const [a,b] of links){const on=a===selected||b===selected;if(!on&&!el("all-links").checked)continue;if(on){active.add(a);active.add(b)}line(a,b,on?(a==="field"?"#f7b582":"#7fdfdd"):"rgba(103,166,173,.35)",on?1.9:.8,true,a==="field")}
+  if(depth>=2)for(const [a,b] of links){if(nodes.get(a).level>depth||nodes.get(b).level>depth)continue;const on=a===selected||b===selected;if(!on&&!el("all-links").checked)continue;if(on){active.add(a);active.add(b)}line(a,b,on?(a==="field"?"#f7b582":"#7fdfdd"):"rgba(103,166,173,.35)",on?1.9:.8,true,a==="field")}
   hits=[];const labels=[];
-  for(const n of visible){const p=pos.get(n.id),r=[0,8,5.6,3.8][n.level]*(.88+.16*p.z);ctx.globalAlpha=p.z<0?.6:1;ctx.fillStyle=colors[n.level];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=n.level===1?11:4;
+  for(const n of visible){const p=pos.get(n.id),r=[0,8,5.6,4.6,4,3.8][n.level]*(.88+.16*p.z);ctx.globalAlpha=p.z<0?.6:1;ctx.fillStyle=colors[n.level];ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=n.level===1?11:4;
     ctx.beginPath();if(n.level===1){ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x+r,p.y);ctx.lineTo(p.x,p.y+r);ctx.lineTo(p.x-r,p.y);ctx.closePath()}else if(n.level===2){ctx.arc(p.x,p.y,r,0,Math.PI*2)}else{ctx.rect(p.x-r,p.y-r,r*2,r*2)}ctx.fill();ctx.shadowBlur=0;
     if(n.id===selected){ctx.beginPath();ctx.arc(p.x,p.y,r+5,0,Math.PI*2);ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.stroke()}hits.push({...p,id:n.id});
   }
   ctx.globalAlpha=1;hits.reverse();
   // Prefer the selected branch when space is tight. All nodes remain in the selector.
   visible.sort((a,b)=>Number(b.id===selected)-Number(a.id===selected)||a.level-b.level||Number(active.has(b.id))-Number(active.has(a.id)));
-  for(const n of visible){if(n.level===3&&!active.has(n.id)&&!el("all-links").checked)continue;const p=pos.get(n.id),font=n.level===1?16:n.level===2?14:12;ctx.font=(n.level===1?"600 ":"")+font+"px system-ui";const w=ctx.measureText(n.label).width+8,h=font+6;
+  for(const n of visible){if(n.level>=3&&!active.has(n.id)&&!el("all-links").checked)continue;const p=pos.get(n.id),font=n.level===1?16:n.level===2?14:12;ctx.font=(n.level===1?"600 ":"")+font+"px system-ui";const w=ctx.measureText(n.label).width+8,h=font+6;
     const opts=[[12,-h/2],[-w-12,-h/2],[-w/2,10],[-w/2,-h-10]];
     for(const [dx,dy] of opts){const x=p.x+dx,y=p.y+dy;if(x<0||x+w>W||y<0||y+h>H||labels.some(b=>x<b.x+b.w&&x+w>b.x&&y<b.y+b.h&&y+h>b.y)||hits.some(b=>b.id!==n.id&&b.x>=x-3&&b.x<=x+w+3&&b.y>=y-3&&b.y<=y+h+3))continue;
       labels.push({x,y,w,h});Object.assign(hits.find(v=>v.id===n.id),{label:{x,y,w,h}});ctx.fillStyle="rgba(11,23,38,.92)";ctx.fillRect(x,y,w,h);ctx.fillStyle=p.z>=0||n.id===selected?colors[n.level]:"#a8bac8";ctx.fillText(n.label,x+4,y+font);break}
