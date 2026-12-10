@@ -1,5 +1,9 @@
 "use strict";
 const modules = [
+  ["assistant","助手对话",78,-40,[
+    ["dialog","本轮对话",19,27,"自然回应或澄清","承接上下文与切换话题"],
+    ["capabilities","业务能力调用",105,42,"按需选择或组合能力","整合证据与回执"]
+  ]],
 
   [
     "knowledge",
@@ -101,6 +105,10 @@ const modules = [
   ]
 ];
 const links = [
+  ["dialog","capabilities","本轮确有业务需要时调用"],
+  ["capabilities","req","按工况选型或按原型号替换"],
+  ["capabilities","principles","解释原理和现场现象"],
+  ["capabilities","pack","按请求定位资料并交付"],
   ["raw","principles","从讲义与应用资料提取原理及边界"],
   ["principles","card","按原理编号关联已有系列与具体型号"],
   ["learning","principles","新系列回查已学原理，换版重核关联"],
@@ -207,7 +215,7 @@ const shell=Array.from({length:1100},(_,i)=>{
 const el=id=>document.getElementById(id);
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d");
 const select=el("node"),depthSelect=el("depth");
-let yaw=0,pitch=0,zoom=1,depth=2,selected="select",hits=[],drag=null,frame=0;
+let yaw=0,pitch=0,zoom=1,depth=2,selected="dialog",hits=[],drag=null,frame=0;
 for(const n of nodes.values()) select.add(new Option(names[n.level]+" · "+n.label,n.id));
 function choose(id){
   const n=nodes.get(id);selected=id;select.value=id;
@@ -288,11 +296,11 @@ select.onchange=()=>choose(select.value);
 depthSelect.onchange=()=>{depth=Number(depthSelect.value);let n=nodes.get(selected);while(n.level>depth)n=nodes.get(n.parent);choose(n.id)};
 function scale(f){zoom=Math.max(.65,Math.min(2,zoom*f));invalidate()}
 el("plus").onclick=()=>scale(1.15);el("minus").onclick=()=>scale(1/1.15);
-el("home").onclick=()=>{yaw=pitch=0;zoom=1;depth=2;depthSelect.value="2";choose("select")};
+el("home").onclick=()=>{yaw=pitch=0;zoom=1;depth=2;depthSelect.value="2";choose("dialog")};
 canvas.onpointerdown=e=>{if(drag)return;canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,moved:false}};
 canvas.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;if(Math.hypot(x,y)>4)drag.moved=true;if(drag.moved){yaw=drag.yaw+x*.008;pitch=drag.pitch+y*.008;invalidate()}};
 canvas.onpointerup=e=>{if(!drag||drag.id!==e.pointerId)return;if(!drag.moved){const b=canvas.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;const h=hits.find(h=>Math.hypot(h.x-x,h.y-y)<10)||hits.find(h=>h.label&&x>=h.label.x&&x<=h.label.x+h.label.w&&y>=h.label.y&&y<=h.label.y+h.label.h);if(h)choose(h.id)}drag=null};
 canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null};
 canvas.addEventListener("wheel",e=>{e.preventDefault();scale(e.deltaY<0?1.08:1/1.08)},{passive:false});
 canvas.onkeydown=e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();yaw+=(e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0)*.12;pitch+=(e.key==="ArrowUp"?1:e.key==="ArrowDown"?-1:0)*.12;invalidate()};
-new ResizeObserver(invalidate).observe(canvas);choose("select");
+new ResizeObserver(invalidate).observe(canvas);choose("dialog");

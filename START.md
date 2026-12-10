@@ -1,4 +1,6 @@
 # 执行入口
+
+面向客户的会话从[助手 Bot 对话框架](assistant-bot.md)进入。资料学习和试点任务由运行电脑分别启动。
 产品知识包含「产品资料学习」与「传感器原理学习」。收到讲义或原理培训文件，读取 .workbuddy/skills/sensor-learning/principles.md，再将学到的原理关联已有产品。产品资料首次学习的品牌顺序照常执行。
 学习新资料或收到新版手册、纠错反馈时，先读取 .workbuddy/skills/sensor-learning/SKILL.md。试点先按学习技能核实原件，再用选型技能回答客户问题。
 以本文件所在目录为项目根目录。「首次学习」从松下第一本样册开始或按学习进度续跑；「更新资料」按资料索引识别变化；「夜间复核」在本轮时间预算内自行选题并写日期回执。这三个入口执行学习技能。只有指定「首轮选型试点」时，才读取 tasks/001-pilot.md 和 .workbuddy/skills/sensor-selection/SKILL.md。
