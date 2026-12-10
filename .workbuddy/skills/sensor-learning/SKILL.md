@@ -4,6 +4,7 @@ description: 在 WorkBuddy 中按系列学习传感器原件，复核型号、�
 ---
 
 # 首次学习品牌资料库
+产品样册按下列队列学习。收到讲原理或应用的资料时，使用[传感器原理学习与产品关联](principles.md)。每次建卡或换版时，用其中的关联表回查已学原理。
 
 读到扫描、错列、曲线或尺寸接线图时调用 [图页读取技能](../sensor-page-reading/SKILL.md)。导入新产品、换版和迁移目录时调用 [增量更新技能](../sensor-source-update/SKILL.md)。
 
