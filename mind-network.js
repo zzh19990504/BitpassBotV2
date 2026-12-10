@@ -111,6 +111,7 @@ const links = [
   ["capabilities","req","按工况选型或按原型号替换"],
   ["capabilities","principles","解释原理和现场现象"],
   ["capabilities","pack","泛称资料发样册；点名文种、图纸或参数则按项交付"],
+  ["learning","pack","学习时核对并备好常用图，索图时按型号取图"],
   ["raw","principles","从讲义与应用资料提取原理及边界"],
   ["principles","card","按原理编号关联已有系列与具体型号"],
   ["learning","principles","新系列回查已学原理，换版重核关联"],
