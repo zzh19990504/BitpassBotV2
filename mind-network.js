@@ -105,6 +105,8 @@ const modules = [
   ]
 ];
 const links = [
+  ["req","result","按客户指定范围逐项判断并保留原行"],
+  ["dialog","pack","按意图回传原表副本或图片重建表"],
   ["dialog","capabilities","本轮确有业务需要时调用"],
   ["capabilities","req","按工况选型或按原型号替换"],
   ["capabilities","principles","解释原理和现场现象"],

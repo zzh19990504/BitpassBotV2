@@ -1,4 +1,5 @@
 /legacy-reference/
+/uploads/
 /handoff/nightly/
 /raw/*
 !/raw/README.md
