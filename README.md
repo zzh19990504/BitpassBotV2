@@ -2,7 +2,7 @@
 
 面向客户的会话从[助手 Bot 对话框架](assistant-bot.md)进入。资料学习和试点任务由运行电脑分别启动。
 本目录可以整体移动。原始资料、来源索引和交付回执中的路径均相对于本目录。
-[打开球形思维星链](https://zzh19990504.github.io/BitpassBotV2/) · [查看实施计划](sensor-v2-plan.md) · [打开执行入口](START.md)
+[浏览思维导图与业务星链](https://zzh19990504.github.io/BitpassBotV2/) · [当前项目大纲](project-outline.md) · [查看实施计划](sensor-v2-plan.md) · [打开执行入口](START.md)
 
 ## 在运行电脑上启动
 1. 解压整个 BitpassBotV2 文件夹，把已有的 PDF、图纸、CAD 和历史替换表放进 raw/，保留原目录即可。
