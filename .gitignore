@@ -1,6 +1,7 @@
 /legacy-reference/
 /uploads/
 /handoff/nightly/
+/handoff/runs/
 /raw/*
 !/raw/README.md
 /knowledge/*

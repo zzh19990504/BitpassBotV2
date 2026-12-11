@@ -123,6 +123,7 @@ const links = [
   ["learning","ev","记录版本、页码和图号"],
   ["learning","card","将核实的字段写入型号卡片"],
   ["field","learning","把现场错答送回夜间复核"],
+  ["field","dialog","运行机带回失败原话与证据，改版后用原题复测对话"],
   ["learning","result","资料换版后重测受影响的替换结论"],
   [
     "req",

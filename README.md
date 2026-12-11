@@ -5,6 +5,8 @@
 [浏览思维导图与业务星链](https://zzh19990504.github.io/BitpassBotV2/) · [当前项目大纲](project-outline.md) · [查看实施计划](sensor-v2-plan.md) · [打开执行入口](START.md)
 
 ## 在运行电脑上启动
+
+第一次部署请按[新电脑落地手册](new-computer.md)执行；第一册学完即带回阶段反馈。
 1. 解压整个 BitpassBotV2 文件夹，把已有的 PDF、图纸、CAD 和历史替换表放进 raw/，保留原目录即可。
 2. 在 WorkBuddy 新任务中指定解压后的项目文件夹。也可以提供 START.md 的完整路径，并明确以它所在目录为项目根目录。
 3. 发送下方启动语。每次接续时先读上一次回执。
